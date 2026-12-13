@@ -1,0 +1,1316 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#eee8dd" />
+    <meta name="description" content="A little shift in perspective. Drag, wrap, and solve Slidoku, a relaxing slide-puzzle twist on Sudoku." />
+    <title>Slidoku — A little shift in perspective</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTAiIGZpbGw9IiNlZWU4ZGQiLz48ZyBzdHJva2U9IiM2OTRlM2QiIHN0cm9rZS13aWR0aD0iMiIgZmlsbD0ibm9uZSI+PHJlY3QgeD0iMTAiIHk9IjEwIiB3aWR0aD0iMjgiIGhlaWdodD0iMjgiIHJ4PSIxIi8+PHBhdGggZD0iTTE5LjMgMTB2MjhNMjguNyAxMHYyOE0xMCAxOS4zaDI4TTEwIDI4LjdoMjgiLz48L2c+PHBhdGggZD0iTTIwIDIwaDh2OGgtOHoiIGZpbGw9IiM2OTRlM2QiLz48L3N2Zz4K" />
+    <style>
+      :root {
+        color-scheme: light;
+        --background:#eee8dd;
+        --paper:#fbf9f3;
+        --ink:#493b30;
+        --brown:#735442;
+        --muted:#8f8475;
+        --line:#d9d0c3;
+        --accent:#78816b;
+        font-family:
+          "DM Sans",
+          Arial,
+          sans-serif;
+        font-synthesis: none;
+        color: var(--ink);
+        background: var(--background);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-width: 320px;
+        background:
+          radial-gradient(
+            ellipse at 65% 45%,
+            #f5f0e6 0%,
+            #eee8dd 65%);
+      }
+      button,
+      a,
+      canvas {
+        -webkit-tap-highlight-color: transparent;
+      }
+      button {
+        font: inherit;
+        cursor: pointer;
+      }
+      button:focus-visible,
+      a:focus-visible {
+        outline: 2px solid var(--brown);
+        outline-offset: 5px;
+      }
+      button:disabled {
+        cursor: default;
+      }
+      svg {
+        width: 20px;
+        height: 20px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.65;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .icon-library {
+        position: absolute;
+        width: 0;
+        height: 0;
+        overflow: hidden;
+      }
+      .page {
+        max-width: 1232px;
+        padding: 0 52px;
+        margin: 0 auto;
+      }
+      .site-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 130px;
+        border-bottom: 1px solid var(--line);
+        gap: 20px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        text-decoration: none;
+        color: var(--ink);
+        font-size: 31px;
+        letter-spacing: -1.5px;
+        font-weight: 550;
+      }
+      .brand-period {
+        color: #a39179;
+      }
+      .brand-mark {
+        display: grid;
+        grid-template-columns: repeat(3, 6px);
+        grid-template-rows: repeat(3, 6px);
+        gap: 3px;
+      }
+      .brand-mark span {
+        border: 1px solid #7c6854;
+        border-radius: 1px;
+      }
+      .brand-mark span:nth-child(5) {
+        background: #7c6854;
+      }
+      .header-note,
+      .eyebrow,
+      .guide-title,
+      .footer-note {
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 1.8px;
+      }
+      .header-note {
+        color: var(--muted);
+        margin-left: 36px;
+        font-size: 9px;
+        letter-spacing: 2px;
+      }
+      .help-button {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+        background: transparent;
+        border: 0;
+        color: #655b4f;
+        padding: 10px 0 10px 10px;
+      }
+      .question-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 17px;
+        height: 17px;
+        border: 1px solid #9c8e7e;
+        border-radius: 50%;
+        font-size: 11px;
+      }
+      main {
+        display: grid;
+        grid-template-columns: minmax(280px, 1fr) minmax(400px, 592px);
+        gap: 64px;
+        align-items: center;
+        padding: 60px 0 34px;
+      }
+      .intro {
+        padding-bottom: 36px;
+      }
+      .eyebrow {
+        margin: 0;
+        color: #827460;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .small-line {
+        width: 21px;
+        height: 1px;
+        background: #9b8973;
+      }
+      h1 {
+        font-family:
+          "Libre Caslon Display",
+          Georgia,
+          serif;
+        font-size: clamp(64px, 6.5vw, 91px);
+        font-weight: 400;
+        line-height: .99;
+        letter-spacing: -3px;
+        margin: 27px 0 26px;
+      }
+      h1 em {
+        color: #85654e;
+        font-weight: 400;
+      }
+      h2 {
+        font-family:
+          "Libre Caslon Display",
+          Georgia,
+          serif;
+        font-size: 54px;
+        letter-spacing: -1px;
+        font-weight: 400;
+        margin: 17px 0;
+      }
+      .intro-copy {
+        font-size: 19px;
+        line-height: 1.65;
+        font-weight: 450;
+        margin: 0 0 14px;
+        letter-spacing: -.35px;
+      }
+      .description {
+        font-size: 13px;
+        line-height: 1.85;
+        color: #8a7d6d;
+        margin: 0 0 27px;
+      }
+      .new-game {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        gap: 12px;
+        min-height: 48px;
+        padding: 0 27px;
+        background: #755642;
+        border: 1px solid #755642;
+        border-radius: 6px;
+        color: #fffaf2;
+        font-weight: 500;
+        font-size: 13px;
+        box-shadow: 0 3px 5px #6f51340b;
+        transition: background .18s, transform .18s;
+      }
+      .new-game:hover {
+        background: #614430;
+        border-color: #614430;
+        transform: translateY(-1px);
+      }
+      .new-game:active {
+        transform: translateY(0);
+      }
+      .new-game svg {
+        width: 17px;
+        height: 17px;
+      }
+      .mini-guide {
+        border-top: 1px solid var(--line);
+        padding-top: 24px;
+        max-width: 266px;
+        margin-top: 37px;
+        position: relative;
+      }
+      .guide-title {
+        font-size: 8px;
+        color: #948674;
+        letter-spacing: 1.6px;
+      }
+      .mini-guide p {
+        font-size: 11px;
+        color: #938471;
+        line-height: 1.8;
+        margin: 11px 0 0;
+      }
+      .gesture {
+        position: absolute;
+        top: 17px;
+        right: 0;
+        display: flex;
+        align-items: center;
+        gap: 3px;
+        transform: rotate(-5deg);
+      }
+      .gesture span {
+        display: grid;
+        place-items: center;
+        width: 23px;
+        height: 27px;
+        background: #f8f5ed;
+        border: 1px solid #d6cdbf;
+        font-family: Georgia, serif;
+        font-size: 14px;
+        color: #9c8169;
+        border-radius: 2px;
+      }
+      .gesture span:first-child {
+        transform: translateX(-3px);
+      }
+      .gesture svg {
+        width: 17px;
+        height: 17px;
+        margin-left: 4px;
+        color: #a38c73;
+      }
+      .game-area {
+        min-width: 0;
+      }
+      .board-card {
+        background: #faf8f2;
+        border: 1px solid #e4dccf;
+        padding: 24px 34px 0;
+        border-radius: 11px;
+        box-shadow: 0 14px 45px -18px #6e513527, 0 2px 4px #6e513505;
+      }
+      .board-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 21px;
+      }
+      .board-heading .eyebrow {
+        font-size: 8px;
+        letter-spacing: 1.6px;
+      }
+      .playing-status {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        color: #9b8f7e;
+        font-size: 9px;
+        white-space: nowrap;
+      }
+      .playing-status > span:first-child {
+        height: 4px;
+        width: 4px;
+        border-radius: 50%;
+        background: #99a18b;
+      }
+      .board-wrap {
+        position: relative;
+        aspect-ratio: 1;
+        isolation: isolate;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        outline: none;
+        cursor: grab;
+        touch-action: none;
+        border-radius: 1px;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      canvas.dragging {
+        cursor: grabbing;
+      }
+      canvas.keyboard-focus {
+        outline: 2px solid #a98b6d;
+        outline-offset: 7px;
+      }
+      .row-grips {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        display: grid;
+        grid-template-rows: repeat(9, 1fr);
+        width: 18px;
+        pointer-events: none;
+      }
+      .grips-left {
+        left: -24px;
+      }
+      .grips-right {
+        right: -24px;
+      }
+      .row-grips span {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: .3;
+        transition: opacity .15s, color .15s;
+        color: #a89b89;
+        font-size: 12px;
+        line-height: 1;
+      }
+      .row-grips span::before {
+        content: "⋮";
+        font-size: 16px;
+        transform: translateY(-1px);
+      }
+      .row-grips span.active {
+        opacity: 1;
+        color: #795a42;
+      }
+      .board-stats {
+        display: grid;
+        grid-template-columns: .85fr 1.25fr 1.15fr;
+        padding: 21px 0 22px;
+        margin-top: 0;
+      }
+      .board-stats > div {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 36px;
+      }
+      .board-stats > div + div {
+        border-left: 1px solid #e5ded3;
+      }
+      .stat-value {
+        font-family:
+          "DM Sans",
+          Arial,
+          sans-serif;
+        font-size: 19px;
+        font-weight: 450;
+        color: #6c5948;
+        line-height: 1;
+      }
+      .stat-total {
+        font-size: 12px;
+        color: #b2a594;
+      }
+      .stat-label {
+        font-size: 7px;
+        letter-spacing: 1.1px;
+        font-weight: 500;
+        color: #a09481;
+      }
+      .board-caption {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        font-size: 10px;
+        color: #988772;
+        margin: 18px 0 0;
+      }
+      .board-caption svg {
+        width: 17px;
+        height: 17px;
+        color: #a39077;
+      }
+      footer {
+        border-top: 1px solid var(--line);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 21px 0 30px;
+        margin-top: 18px;
+        color: #9b8d7b;
+        font-size: 10px;
+      }
+      footer p {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        margin: 0;
+      }
+      .key {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid #d5ccbd;
+        box-shadow: 0 1px #d5ccbd70;
+        border-radius: 3px;
+        height: 19px;
+        width: 19px;
+        font-size: 11px;
+        background: #f3eee5;
+        color: #93816b;
+      }
+      .footer-dot {
+        margin: 0 8px;
+      }
+      .footer-note {
+        font-size: 8px;
+        letter-spacing: 1.7px;
+        color: #ab9c88;
+      }
+      .sr-only {
+        position: absolute !important;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+      .win-overlay {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        background: #fbf9f3ed;
+        backdrop-filter: blur(4px);
+        z-index: 2;
+        animation: win-in .4s ease-out;
+      }
+      .win-overlay[hidden] {
+        display: none;
+      }
+      .win-content {
+        text-align: center;
+        padding: 25px 14px;
+      }
+      .win-content .eyebrow {
+        display: block;
+        font-size: 7px;
+        letter-spacing: 1.5px;
+        margin-top: 20px;
+      }
+      .win-content h2 {
+        font-size: 72px;
+        margin: 12px 0 10px;
+      }
+      .win-content p:not(.eyebrow) {
+        font-size: 12px;
+        line-height: 1.6;
+        color: #927d67;
+      }
+      .win-content .win-moves {
+        font-size: 10px !important;
+        margin: 8px 0 25px;
+      }
+      .win-symbol {
+        display: inline-grid;
+        place-items: center;
+        width: 48px;
+        height: 48px;
+        border: 1px solid #a4ab93;
+        border-radius: 50%;
+        color: #78816b;
+      }
+      .win-symbol svg {
+        width: 25px;
+        height: 25px;
+      }
+      .win-content .new-game {
+        min-height: 43px;
+        font-size: 12px;
+      }
+      dialog {
+        border: 1px solid #e0d6c7;
+        border-radius: 12px;
+        background: var(--paper);
+        color: var(--ink);
+        padding: 42px;
+        max-width: 510px;
+        width: calc(100% - 32px);
+        box-shadow: 0 20px 80px #3f2c2633;
+      }
+      dialog::backdrop {
+        background: #3c2e2340;
+        backdrop-filter: blur(3px);
+      }
+      dialog > .eyebrow {
+        font-size: 8px;
+        letter-spacing: 1.2px;
+        padding-right: 10px;
+      }
+      dialog h2 {
+        margin-bottom: 27px;
+      }
+      .close-button {
+        position: absolute;
+        right: 15px;
+        top: 15px;
+        border: 0;
+        background: none;
+        color: #9a8872;
+        padding: 5px;
+      }
+      .close-button svg {
+        display: block;
+        width: 18px;
+        height: 18px;
+      }
+      .instructions {
+        padding: 0;
+        margin: 0;
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+      }
+      .instructions li {
+        display: flex;
+        gap: 17px;
+      }
+      .instructions li > span {
+        padding-top: 2px;
+        font-size: 10px;
+        color: #a48b70;
+      }
+      .instructions h3 {
+        font-size: 13px;
+        font-weight: 550;
+        margin: 0 0 6px;
+      }
+      .instructions p {
+        font-size: 12px;
+        line-height: 1.75;
+        margin: 0;
+        color: #8d7c68;
+      }
+      .help-note {
+        font-size: 11px;
+        line-height: 1.7;
+        margin: 27px 0 22px;
+        color: #8d7c68;
+      }
+      .help-note:before {
+        content: "";
+        display: block;
+        width: 36px;
+        height: 1px;
+        background: #d8cebd;
+        margin-bottom: 20px;
+      }
+      @keyframes win-in {
+        from {
+          opacity: 0;
+          transform: scale(.98);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+      @media (min-width: 1450px) {
+        .page {
+          max-width: 1280px;
+        }
+        main {
+          gap: 105px;
+          padding-top: 75px;
+          padding-bottom: 45px;
+        }
+        .site-header {
+          min-height: 140px;
+        }
+        .intro {
+          padding-left: 10px;
+        }
+      }
+      @media (max-width: 1050px) {
+        .page {
+          padding: 0 34px;
+        }
+        main {
+          gap: 32px;
+          grid-template-columns: minmax(240px, .85fr) minmax(360px, 1.15fr);
+        }
+        .board-card {
+          padding: 20px 27px 0;
+        }
+        .grips-left {
+          left: -22px;
+        }
+        .grips-right {
+          right: -22px;
+        }
+        .header-note {
+          font-size: 8px;
+          letter-spacing: 1.2px;
+          margin-left: 0;
+        }
+        h1 {
+          font-size: 70px;
+        }
+        .intro-copy {
+          font-size: 17px;
+        }
+        .description {
+          font-size: 12px;
+        }
+        .board-heading .eyebrow {
+          font-size: 7px;
+        }
+        .playing-status {
+          font-size: 8px;
+        }
+        .stat-label {
+          font-size: 6px;
+          letter-spacing: .7px;
+        }
+        .board-stats {
+          padding: 18px 0;
+        }
+        .mini-guide {
+          max-width: 240px;
+        }
+        .gesture {
+          right: 4px;
+        }
+      }
+      @media (max-width: 760px) {
+        .page {
+          max-width: 590px;
+          padding: 0 25px;
+        }
+        .site-header {
+          min-height: 91px;
+        }
+        .brand {
+          font-size: 28px;
+        }
+        .header-note {
+          display: none;
+        }
+        .help-button {
+          font-size: 11px;
+        }
+        main {
+          display: flex;
+          flex-direction: column;
+          gap: 30px;
+          padding: 33px 0 24px;
+        }
+        .intro {
+          padding: 0;
+          position: relative;
+          width: 100%;
+        }
+        .intro > .eyebrow {
+          font-size: 8px;
+          letter-spacing: 1.4px;
+        }
+        h1 {
+          font-size: 63px;
+          letter-spacing: -2px;
+          line-height: .95;
+          margin: 20px 0 15px;
+        }
+        h1 br {
+          display: none;
+        }
+        h1 em {
+          white-space: nowrap;
+        }
+        .intro-copy {
+          font-size: 14px;
+          line-height: 1.6;
+        }
+        .intro-copy br {
+          display: none;
+        }
+        .description {
+          display: none;
+        }
+        .intro > .new-game {
+          position: absolute;
+          right: 0;
+          bottom: 0;
+          min-height: 42px;
+          padding: 0 17px;
+          font-size: 12px;
+        }
+        .intro-copy {
+          margin-bottom: 0;
+          padding-right: 150px;
+        }
+        .mini-guide {
+          display: none;
+        }
+        .game-area {
+          width: 100%;
+        }
+        .board-card {
+          padding: 21px 28px 0;
+          border-radius: 9px;
+        }
+        .board-heading {
+          margin-bottom: 17px;
+        }
+        .board-heading .eyebrow {
+          font-size: 7px;
+        }
+        .playing-status {
+          font-size: 8px;
+        }
+        .stat-label {
+          font-size: 6px;
+          letter-spacing: .8px;
+        }
+        .board-stats {
+          padding: 19px 0 20px;
+        }
+        .board-caption {
+          font-size: 9px;
+          margin-top: 15px;
+        }
+        footer {
+          margin-top: 0;
+          padding: 19px 0 25px;
+          justify-content: center;
+        }
+        footer .footer-note {
+          display: none;
+        }
+        .win-content h2 {
+          font-size: 62px;
+        }
+        .win-symbol {
+          width: 39px;
+          height: 39px;
+        }
+      }
+      @media (max-width: 400px) {
+        .page {
+          padding: 0 18px;
+        }
+        h1 {
+          font-size: 54px;
+        }
+        .intro-copy {
+          font-size: 12px;
+          padding-right: 125px;
+        }
+        .intro > .new-game {
+          padding: 0 12px;
+          gap: 8px;
+          min-height: 39px;
+          font-size: 11px;
+        }
+        .board-card {
+          padding: 17px 22px 0;
+        }
+        .grips-left {
+          left: -19px;
+        }
+        .grips-right {
+          right: -19px;
+        }
+        .row-grips {
+          width: 15px;
+        }
+        .playing-status {
+          font-size: 7px;
+        }
+        .board-heading .eyebrow {
+          font-size: 6px;
+          letter-spacing: 1.1px;
+        }
+        .stat-label {
+          font-size: 5.5px;
+          letter-spacing: .4px;
+        }
+        .win-content {
+          padding: 10px;
+        }
+        .win-content .eyebrow {
+          font-size: 5.5px;
+          margin-top: 10px;
+        }
+        .win-content h2 {
+          font-size: 52px;
+        }
+        .win-content p:not(.eyebrow) {
+          font-size: 10px;
+        }
+        .win-content .win-moves {
+          margin-bottom: 12px;
+        }
+        .win-symbol {
+          width: 30px;
+          height: 30px;
+        }
+        .win-content .new-game {
+          min-height: 36px;
+        }
+        dialog {
+          padding: 32px 24px;
+        }
+        footer {
+          font-size: 9px;
+        }
+        .footer-dot {
+          margin: 0 4px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: .01ms !important;
+          transition-duration: .01ms !important;
+        }
+      }
+    </style>
+    <script type="module">
+      // core.js
+      var mod = (n, base = 9) => (n % base + base) % base;
+      function rotateRow(row, steps) {
+        return row.map((_, column) => row[mod(column - steps)]);
+      }
+      var complete = (values) => values.length === 9 && new Set(values).size === 9 && values.every((n) => Number.isInteger(n) && n >= 1 && n <= 9);
+      function getProgress(grid) {
+        let columns = 0;
+        let boxes = 0;
+        for (let column = 0; column < 9; column++) {
+          if (complete(grid.map((row) => row[column]))) columns++;
+        }
+        for (let box = 0; box < 9; box++) {
+          const values = [];
+          for (let row = 0; row < 3; row++) {
+            for (let column = 0; column < 3; column++) {
+              values.push(grid[Math.floor(box / 3) * 3 + row][box % 3 * 3 + column]);
+            }
+          }
+          if (complete(values)) boxes++;
+        }
+        return { columns, boxes };
+      }
+      function isSolved(grid) {
+        if (!Array.isArray(grid) || grid.length !== 9 || !grid.every(complete)) return false;
+        const { columns, boxes } = getProgress(grid);
+        return columns === 9 && boxes === 9;
+      }
+      function shuffle(values, random) {
+        const result = [...values];
+        for (let i = result.length - 1; i > 0; i--) {
+          const j = Math.floor(random() * (i + 1));
+          [result[i], result[j]] = [result[j], result[i]];
+        }
+        return result;
+      }
+      function generateSudoku(random = Math.random) {
+        const grid = Array.from({ length: 9 }, () => Array(9).fill(0));
+        const rows = Array(9).fill(0);
+        const columns = Array(9).fill(0);
+        const boxes = Array(9).fill(0);
+        const boxAt = (r, c) => Math.floor(r / 3) * 3 + Math.floor(c / 3);
+        function fill() {
+          let next = null;
+          for (let r2 = 0; r2 < 9; r2++) {
+            for (let c2 = 0; c2 < 9; c2++) {
+              if (grid[r2][c2]) continue;
+              const used = rows[r2] | columns[c2] | boxes[boxAt(r2, c2)];
+              const options2 = [];
+              for (let n = 1; n <= 9; n++) if (!(used & 1 << n)) options2.push(n);
+              if (!options2.length) return false;
+              if (!next || options2.length < next.options.length) next = { r: r2, c: c2, options: options2 };
+            }
+          }
+          if (!next) return true;
+          const { r, c, options } = next;
+          const box = boxAt(r, c);
+          for (const n of shuffle(options, random)) {
+            const bit = 1 << n;
+            grid[r][c] = n;
+            rows[r] |= bit;
+            columns[c] |= bit;
+            boxes[box] |= bit;
+            if (fill()) return true;
+            grid[r][c] = 0;
+            rows[r] &= ~bit;
+            columns[c] &= ~bit;
+            boxes[box] &= ~bit;
+          }
+          return false;
+        }
+        fill();
+        return grid;
+      }
+      function generatePuzzle(random = Math.random) {
+        const solution = generateSudoku(random);
+        let grid;
+        let shifts;
+        do {
+          shifts = solution.map(() => 1 + Math.floor(random() * 8));
+          grid = solution.map((row, index) => rotateRow(row, shifts[index]));
+        } while (isSolved(grid));
+        return { grid, solution, shifts };
+      }
+
+      // app.js
+      var canvas = document.querySelector("#board");
+      var ctx = canvas.getContext("2d");
+      var overlay = document.querySelector("#win-overlay");
+      var helpDialog = document.querySelector("#help-dialog");
+      var reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+      var SIZE = 540;
+      var CELL = SIZE / 9;
+      var state = { grid: [], moves: 0, selectedRow: -1, hoverRow: -1, drag: null, snap: null, won: false, keyboard: false };
+      var animationFrame = 0;
+      var lastTime = performance.now();
+      for (const grips of document.querySelectorAll(".row-grips")) {
+        for (let row = 0; row < 9; row++) grips.append(document.createElement("span"));
+      }
+      function updateGrips(row) {
+        document.querySelectorAll(".row-grips").forEach((grips) => [...grips.children].forEach((grip, i) => grip.classList.toggle("active", i === row)));
+      }
+      function render() {
+        canvas.classList.toggle("keyboard-focus", state.keyboard && document.activeElement === canvas);
+        ctx.clearRect(0, 0, SIZE, SIZE);
+        ctx.fillStyle = "#fcfaf5";
+        ctx.fillRect(0, 0, SIZE, SIZE);
+        const activeRow = state.drag?.row ?? state.snap?.row ?? (state.keyboard ? state.selectedRow : state.hoverRow);
+        if (activeRow >= 0 && !state.won) {
+          ctx.fillStyle = state.drag || state.snap ? "#eee5d8" : "#f4eee4";
+          ctx.fillRect(0, activeRow * CELL, SIZE, CELL);
+        }
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 0, SIZE, SIZE);
+        ctx.clip();
+        ctx.font = "400 31px Georgia, serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "#78533a";
+        for (let row = 0; row < 9; row++) {
+          const offset = state.drag?.row === row ? state.drag.offset : state.snap?.row === row ? state.snap.offset : 0;
+          const normalized = mod(offset, SIZE);
+          for (let col = -9; col < 9; col++) {
+            const x = (col + 0.5) * CELL + normalized;
+            if (x > -CELL && x < SIZE + CELL) ctx.fillText(state.grid[row][mod(col)], x, (row + 0.5) * CELL + 1);
+          }
+        }
+        ctx.restore();
+        for (let line = 0; line <= 9; line++) {
+          const thick = line % 3 === 0;
+          ctx.lineWidth = thick ? 2.9 : 0.8;
+          ctx.strokeStyle = thick ? "rgba(20, 17, 13, .75)" : "rgba(20, 17, 13, .39)";
+          const position = line === 0 ? 1.5 : line === 9 ? SIZE - 1.5 : line * CELL;
+          ctx.beginPath();
+          ctx.moveTo(position, 0);
+          ctx.lineTo(position, SIZE);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(0, position);
+          ctx.lineTo(SIZE, position);
+          ctx.stroke();
+        }
+        updateGrips(state.won ? -1 : activeRow);
+      }
+      function resize() {
+        const pixels = Math.round(canvas.getBoundingClientRect().width * Math.min(devicePixelRatio || 1, 3));
+        canvas.width = canvas.height = pixels;
+        ctx.setTransform(pixels / SIZE, 0, 0, pixels / SIZE, 0, 0);
+        render();
+      }
+      function updateUI(message) {
+        const { columns, boxes } = getProgress(state.grid);
+        document.querySelector("#moves").textContent = state.moves;
+        document.querySelector("#columns").textContent = columns;
+        document.querySelector("#boxes").textContent = boxes;
+        document.querySelector("#accessible-board").replaceChildren(...state.grid.map((row, i) => {
+          const tr = document.createElement("tr");
+          const th = document.createElement("th");
+          th.textContent = `Row ${i + 1}`;
+          th.scope = "row";
+          tr.append(th, ...row.map((n) => {
+            const td = document.createElement("td");
+            td.textContent = n;
+            return td;
+          }));
+          return tr;
+        }));
+        if (message) document.querySelector("#live-status").textContent = message;
+      }
+      function stopInteraction() {
+        if (state.drag && canvas.hasPointerCapture(state.drag.pointerId)) canvas.releasePointerCapture(state.drag.pointerId);
+        state.drag = null;
+        state.snap = null;
+        canvas.classList.remove("dragging");
+        cancelAnimationFrame(animationFrame);
+        animationFrame = 0;
+      }
+      function newGame() {
+        stopInteraction();
+        state.grid = generatePuzzle().grid;
+        state.moves = 0;
+        state.selectedRow = -1;
+        state.hoverRow = -1;
+        state.keyboard = false;
+        state.won = false;
+        overlay.hidden = true;
+        document.querySelector("#play-status").textContent = "At your own pace";
+        updateUI("New puzzle ready. Slide rows to make every column and box contain 1 through 9.");
+        render();
+      }
+      function checkWin() {
+        if (!isSolved(state.grid)) return;
+        state.won = true;
+        overlay.hidden = false;
+        document.querySelector("#play-status").textContent = "A little harmony";
+        document.querySelector("#win-moves").textContent = `Beautifully arranged in ${state.moves} ${state.moves === 1 ? "move" : "moves"}.`;
+        document.querySelector("#live-status").textContent = "Good Job! You solved the Sudoku.";
+        document.querySelector("#play-again").focus({ preventScroll: true });
+      }
+      function finishSnap() {
+        const snap = state.snap;
+        if (!snap) return;
+        const steps = mod(snap.steps);
+        if (steps) {
+          state.grid[snap.row] = rotateRow(state.grid[snap.row], steps);
+          state.moves++;
+        }
+        state.snap = null;
+        updateUI(`Row ${snap.row + 1}: ${state.grid[snap.row].join(", ")}.`);
+        checkWin();
+        render();
+      }
+      function advance(ms) {
+        if (!state.snap) return;
+        state.snap.elapsed += ms;
+        const t = Math.min(1, state.snap.elapsed / state.snap.duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        state.snap.offset = state.snap.from + (state.snap.steps * CELL - state.snap.from) * eased;
+        if (t === 1) finishSnap();
+        else render();
+      }
+      function frame(now) {
+        advance(Math.max(0, now - lastTime));
+        lastTime = now;
+        animationFrame = state.snap ? requestAnimationFrame(frame) : 0;
+      }
+      function snapRow(row, offset) {
+        state.snap = { row, from: offset, offset, steps: Math.round(offset / CELL), elapsed: 0, duration: reducedMotion.matches ? 0 : 180 };
+        if (reducedMotion.matches || Math.abs(offset - state.snap.steps * CELL) < 0.05) {
+          finishSnap();
+        } else {
+          lastTime = performance.now();
+          animationFrame = requestAnimationFrame(frame);
+        }
+      }
+      function coordinates(event) {
+        const rect = canvas.getBoundingClientRect();
+        return { x: (event.clientX - rect.left) / rect.width * SIZE, y: (event.clientY - rect.top) / rect.height * SIZE };
+      }
+      canvas.addEventListener("pointerdown", (event) => {
+        if (event.button !== 0 || !event.isPrimary || state.won || helpDialog.open || state.drag) return;
+        if (state.snap) {
+          cancelAnimationFrame(animationFrame);
+          finishSnap();
+          if (state.won) return;
+        }
+        const { x, y } = coordinates(event);
+        const row = Math.min(8, Math.max(0, Math.floor(y / CELL)));
+        state.selectedRow = row;
+        state.keyboard = false;
+        state.drag = { row, startX: x, offset: 0, pointerId: event.pointerId };
+        canvas.setPointerCapture(event.pointerId);
+        canvas.classList.add("dragging");
+        canvas.focus({ preventScroll: true });
+        event.preventDefault();
+        render();
+      });
+      canvas.addEventListener("pointermove", (event) => {
+        if (state.won) return;
+        if (state.drag) {
+          if (event.pointerId !== state.drag.pointerId) return;
+          state.drag.offset = coordinates(event).x - state.drag.startX;
+          render();
+        } else {
+          state.hoverRow = Math.min(8, Math.max(0, Math.floor(coordinates(event).y / CELL)));
+          if (!state.keyboard) render();
+        }
+      });
+      canvas.addEventListener("pointerup", (event) => {
+        if (!state.drag || event.pointerId !== state.drag.pointerId) return;
+        const { row, startX } = state.drag;
+        const offset = coordinates(event).x - startX;
+        state.drag = null;
+        if (canvas.hasPointerCapture(event.pointerId)) canvas.releasePointerCapture(event.pointerId);
+        canvas.classList.remove("dragging");
+        snapRow(row, offset);
+      });
+      function cancelDrag(event) {
+        if (!state.drag || event.pointerId !== state.drag.pointerId) return;
+        const row = state.drag.row;
+        const offset = state.drag.offset;
+        state.drag = null;
+        canvas.classList.remove("dragging");
+        snapRow(row, offset);
+      }
+      canvas.addEventListener("pointercancel", cancelDrag);
+      canvas.addEventListener("lostpointercapture", cancelDrag);
+      canvas.addEventListener("pointerleave", () => {
+        state.hoverRow = -1;
+        render();
+      });
+      canvas.addEventListener("keydown", (event) => {
+        if (!["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+        event.preventDefault();
+        if (state.won || state.drag || helpDialog.open) return;
+        if (state.snap) {
+          cancelAnimationFrame(animationFrame);
+          finishSnap();
+          if (state.won) return;
+        }
+        state.keyboard = true;
+        if (state.selectedRow < 0) state.selectedRow = 0;
+        else if (event.key === "ArrowUp") state.selectedRow = mod(state.selectedRow - 1);
+        else if (event.key === "ArrowDown") state.selectedRow = mod(state.selectedRow + 1);
+        if (event.key === "Home") state.selectedRow = 0;
+        if (event.key === "End") state.selectedRow = 8;
+        if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+          const steps = event.key === "ArrowLeft" ? -1 : 1;
+          state.snap = { row: state.selectedRow, from: 0, offset: 0, steps, elapsed: 0, duration: 155 };
+          if (reducedMotion.matches) finishSnap();
+          else {
+            lastTime = performance.now();
+            animationFrame = requestAnimationFrame(frame);
+          }
+        }
+        document.querySelector("#live-status").textContent = `Row ${state.selectedRow + 1} selected. Use left and right arrows to slide.`;
+        render();
+      });
+      canvas.addEventListener("blur", () => {
+        state.keyboard = false;
+        render();
+      });
+      document.querySelector("#new-game").addEventListener("click", newGame);
+      document.querySelector("#play-again").addEventListener("click", () => {
+        newGame();
+        canvas.focus({ preventScroll: true });
+      });
+      document.querySelector("#help-button").addEventListener("click", () => helpDialog.showModal());
+      document.querySelector("#close-help").addEventListener("click", () => helpDialog.close());
+      document.querySelector("#got-it").addEventListener("click", () => helpDialog.close());
+      helpDialog.addEventListener("click", (event) => {
+        if (event.target === helpDialog) {
+          const bounds = helpDialog.getBoundingClientRect();
+          if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) helpDialog.close();
+        }
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key.toLowerCase() === "f" && !helpDialog.open && !event.ctrlKey && !event.metaKey && !event.altKey) {
+          if (document.fullscreenElement) document.exitFullscreen?.();
+          else document.documentElement.requestFullscreen?.().catch(() => {
+          });
+        }
+      });
+      window.addEventListener("resize", resize);
+      new ResizeObserver(resize).observe(canvas);
+      window.render_game_to_text = () => JSON.stringify({
+        mode: state.won ? "won" : "playing",
+        grid: state.grid,
+        moves: state.moves,
+        selectedRow: state.selectedRow,
+        dragging: state.drag ? { row: state.drag.row, offsetCells: state.drag.offset / CELL } : null,
+        snapping: state.snap ? { row: state.snap.row, offsetCells: state.snap.offset / CELL, targetCells: state.snap.steps } : null,
+        progress: getProgress(state.grid),
+        instructionsOpen: helpDialog.open,
+        coordinates: "Top-left origin. x increases right, y increases down. Rows and columns 0–8. Positive shifts move right; rows wrap."
+      });
+      window.advanceTime = (ms) => {
+        advance(ms);
+      };
+      newGame();
+      resize();
+    </script>
+  </head>
+  <body>
+    <svg class="icon-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="icon-refresh" viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1.5 7M20 4v6h-6" /></symbol>
+      <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M4 12h16M15 7l5 5-5 5M9 7l-5 5 5 5" /></symbol>
+      <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6" /></symbol>
+      <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6" /></symbol>
+    </svg>
+    <div class="page">
+      <header class="site-header">
+        <a class="brand" href="slidoku.html" aria-label="Slidoku home">
+          <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span>
+          <span>slidoku<span class="brand-period">.</span></span>
+        </a>
+        <span class="header-note">A LITTLE SHIFT IN PERSPECTIVE</span>
+        <button class="help-button" id="help-button"><span class="question-icon" aria-hidden="true">?</span> How to play</button>
+      </header>
+
+      <main>
+        <section class="intro" aria-labelledby="game-title">
+          <p class="eyebrow"><span class="small-line"></span> THE FAMILIAR, REARRANGED</p>
+          <h1 id="game-title">Sudoku,<br /> with a <em>twist.</em></h1>
+          <p class="intro-copy">All the right numbers.<br /> Just a little out of place.</p>
+          <p class="description">Slide the rows. Let the numbers wrap.<br />Find a little order in the unexpected.</p>
+          <button class="new-game" id="new-game"><svg aria-hidden="true"><use href="#icon-refresh" /></svg><span>New Game</span></button>
+          <div class="mini-guide">
+            <span class="guide-title">A SIMPLE SHIFT</span>
+            <div class="gesture" aria-hidden="true"><span>3</span><span>1</span><span>2</span><svg><use href="#icon-arrow" /></svg></div>
+            <p>Click and drag any row left or right.<br />The ends are only the beginning.</p>
+          </div>
+        </section>
+
+        <section class="game-area" aria-label="Slidoku puzzle">
+          <div class="board-card">
+            <div class="board-heading"><span class="eyebrow">SLIDE. WRAP. SOLVE.</span><span class="playing-status"><span></span><span id="play-status">At your own pace</span></span></div>
+            <div class="board-wrap" id="board-wrap">
+              <div class="row-grips grips-left" aria-hidden="true"></div>
+              <canvas id="board" width="1080" height="1080" tabindex="0" role="application" aria-label="Slidoku Sudoku board. Click and drag a row horizontally to slide. Or use up and down arrows to select a row and left and right arrows to slide it." aria-describedby="keyboard-tip"></canvas>
+              <div class="row-grips grips-right" aria-hidden="true"></div>
+              <div class="win-overlay" id="win-overlay" hidden>
+                <div class="win-content">
+                  <span class="win-symbol"><svg aria-hidden="true"><use href="#icon-check" /></svg></span>
+                  <p class="eyebrow">EVERYTHING IN ITS RIGHT PLACE</p>
+                  <h2>Good Job!</h2>
+                  <p>You found your way to a little harmony.</p>
+                  <p class="win-moves" id="win-moves"></p>
+                  <button class="new-game" id="play-again"><svg aria-hidden="true"><use href="#icon-refresh" /></svg> Play again</button>
+                </div>
+              </div>
+            </div>
+            <div class="board-stats" aria-label="Puzzle progress">
+              <div><span class="stat-value" id="moves">0</span><span class="stat-label">MOVES</span></div>
+              <div><span class="stat-value"><span id="columns">0</span><span class="stat-total"> / 9</span></span><span class="stat-label">COLUMNS IN PLACE</span></div>
+              <div><span class="stat-value"><span id="boxes">0</span><span class="stat-total"> / 9</span></span><span class="stat-label">BOXES IN PLACE</span></div>
+            </div>
+          </div>
+          <p class="board-caption"><svg aria-hidden="true"><use href="#icon-arrow" /></svg> A row never ends. It just comes around.</p>
+          <p class="sr-only" role="status" id="live-status" aria-live="polite"></p>
+          <table id="accessible-board" class="sr-only" aria-label="Current board numbers"></table>
+        </section>
+      </main>
+
+      <footer><p id="keyboard-tip"><span class="key">↑</span><span class="key">↓</span> select a row <span class="footer-dot">·</span> <span class="key">←</span><span class="key">→</span> slide it</p><span class="footer-note">ONE ROW AT A TIME.</span></footer>
+    </div>
+
+    <dialog id="help-dialog" aria-labelledby="help-title">
+      <button class="close-button" id="close-help" aria-label="Close instructions"><svg aria-hidden="true"><use href="#icon-close" /></svg></button>
+      <p class="eyebrow">A FAMILIAR PUZZLE. A DIFFERENT MOVE.</p>
+      <h2 id="help-title">Find your flow.</h2>
+      <ol class="instructions">
+        <li><span>01</span><div><h3>Give a row a little nudge.</h3><p>Click and hold any row, then drag left or right. Release and it snaps to the nearest cell.</p></div></li>
+        <li><span>02</span><div><h3>What goes around comes around.</h3><p>Numbers slide off one edge and reappear on the other. You can move a row as far as you like.</p></div></li>
+        <li><span>03</span><div><h3>Bring everything into place.</h3><p>Every row, column, and 3 × 3 box needs the numbers 1–9, once each. Rows already have them all; focus on the columns and boxes.</p></div></li>
+      </ol>
+      <p class="help-note">Every puzzle is solvable. There’s more than one way to find harmony.</p>
+      <button class="new-game" id="got-it">Let’s play <span aria-hidden="true">→</span></button>
+    </dialog>
+  </body>
+</html>
